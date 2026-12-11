@@ -30,6 +30,7 @@ function M.setup()
       if root then on_dir(root) end
     end,
     capabilities = capabilities,
+    init_options = { settings = { configuration = { lint = { ignore = { 'FA100' } } } } },
     on_attach = function(client) client.server_capabilities.hoverProvider = false end,
   })
   vim.lsp.enable({ 'ty', 'ruff' })

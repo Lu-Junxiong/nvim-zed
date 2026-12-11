@@ -16,7 +16,7 @@ tar -xzf nvim-zed-linux-x86_64.tar.gz
 
 也可传入文件：`./nvim-zed/run /path/to/project relative/file.py`。只传目录时显示首页；不传目录时使用当前目录。终端按需创建，不自动启动。
 
-要求 Linux x86_64、glibc >= 2.17、Bash、GNU coreutils，PATH 中已有 ty、Ruff、rg、Git。字体、字号在终端设置；完整图标需要 Nerd Font，字符模式用 `NVIM_ZED_ICONS=ascii ./nvim-zed/run /path/to/project`。
+要求 Linux x86_64、glibc >= 2.17、Bash、GNU coreutils，启动脚本会检查 PATH 中的 `ty`、`ruff`、`rg` 和 `git`，缺少任何一项都会退出。字体、字号在终端设置；完整图标需要 Nerd Font，字符模式用 `NVIM_ZED_ICONS=ascii ./nvim-zed/run /path/to/project`。
 
 统一使用 Neovim 0.12.5 的 [旧系统兼容构建](https://github.com/neovim/neovim-releases)，Yazi 为静态构建。版本见 manifest.txt。glibc 下限根据二进制符号检查，本机实测 glibc 2.39；未在目标旧系统实测。
 
@@ -32,9 +32,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "\\wsl.localhost\Ubuntu\
 
 在 Zed 中修改配置后，用同一命令加 `-Direction pull` 同步回仓库。同步会用来源覆盖目标，覆盖前保存目标内容为 `.bak-*`；脚本也能将旧符号链接替换为普通文件。两端都有修改时，先比较备份并合并，脚本不会自动合并。
 
-Zed 配置通过 `lsp.ty.settings.diagnosticMode = "off"` 关闭 ty 诊断，保留补全、跳转和悬浮文档；Ruff 检查和格式化仍然启用。上面的路径使用本机 WSL 发行版名 `Ubuntu`，其他机器需替换成自己的发行版名及仓库路径。
+Zed 配置通过 `lsp.ty.settings.diagnosticMode = "off"` 关闭 ty 诊断，保留补全、跳转和悬浮文档；Python 文件由 Ruff 检查，保存时自动格式化。上面的路径使用本机 WSL 发行版名 `Ubuntu`，其他机器需替换成自己的发行版名及仓库路径。
 
-Zed 开启 Vim 模式后，以下 `Space` 序列在编辑器普通模式使用：
+Zed 开启 Vim 模式后可使用以下快捷键。表中标明了仅在特定模式或面板生效的操作。
 
 | 按键 | Windows Zed 操作 |
 | --- | --- |
@@ -108,7 +108,9 @@ Ctrl-Tab 仅循环文件，跳过首页、终端等临时窗口，并保留未�
 
 ## Python、补全与大纲
 
-- ty 负责类型检查、补全、跳转和重命名；Ruff 负责规范检查、格式化和整理 imports。修改均手动触发。
+- Neovim 已关闭 ty 类型诊断。补全、跳转、悬浮说明、重命名和 Python 大纲仍使用 ty。
+- Ruff 自动报告规范问题。在 Neovim 中按 `Space f` 格式化，按 `Space ci` 整理导入。Neovim 的 Ruff 配置在 `config/lua/python_lsp.lua`，其中忽略了 `FA100`（建议添加 `from __future__ import annotations`）。
+- Python 语言服务会跳过 `search://` 搜索结果缓冲区，打开对应的 Python 文件即可查看诊断。
 - 补全优先当前文件，再补充已加载的同类型文件，并提供路径和 LSP 候选。Tab 确认，Enter 始终换行；Ctrl-n/p 选择、Ctrl-e 关闭、Ctrl-Space 手动触发。
 - Python 环境按 `NVIM_ZED_PYTHON` → 已激活 virtualenv → 非 base Conda → 项目 `.venv` → Conda base → 启动前 PATH 中的 python3/python 选择。显式路径与已激活 virtualenv 无效时报告错误，不悄悄换环境。
 - ty、数据预览和 nvitop 共用这套选择；Python 文件状态栏显示环境名称，`Space v` 查看完整路径与来源，`:ZedInfo` 查看工具与 LSP。选择优先于 ty 配置中的 `environment.python`；其余 ty 项目设置继续生效。
