@@ -4,9 +4,9 @@ function M.setup()
   local starter = require('mini.starter')
   starter.setup({
     autoopen = false,
-    evaluate_single = false,
+    evaluate_single = true,
     header = function() return 'nvim-zed\n' .. vim.fn.getcwd() end,
-    footer = '方向键选择 · Enter 打开 · Ctrl-\\ 终端',
+    footer = '快捷键直达 · 方向键选择后 Enter 打开 · Ctrl-\\ 终端',
     items = {
       { name = 'f  查找文件     Ctrl-p', section = '开始', action = function() MiniPick.builtin.files({ tool = 'rg' }) end },
       { name = 'e  浏览文件     空格 e', section = '开始', action = function() require('file_manager').open() end },
@@ -24,7 +24,7 @@ function M.setup()
           if item.action == '' then
             item.name = '暂无最近文件'
           else
-            item.name = 'r' .. i .. '  ' .. item.name
+            item.name = i .. '  ' .. item.name
           end
         end
         return items
