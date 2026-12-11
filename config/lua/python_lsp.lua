@@ -2,15 +2,18 @@ local M = {}
 function M.setup()
   local capabilities = require('cmp_nvim_lsp').default_capabilities()
   local ty_settings = { ty = { disableLanguageServices = false, diagnosticMode = 'off' } }
-  local function root_dir(buf, on_dir)
-    on_dir(require('python_env').project_root(vim.api.nvim_buf_get_name(buf)))
+  local function python_root(buf)
+    local name = vim.api.nvim_buf_get_name(buf)
+    -- Search results can have a Python filetype but use a virtual document URI.
+    if name:match('^%a[%w+.-]*://') then return end
+    return require('python_env').project_root(name)
   end
   vim.lsp.config('ty', {
     cmd = { 'ty', 'server' }, filetypes = { 'python' },
     root_dir = function(buf, on_dir)
-      local python = require('python_env')
-      local root = python.project_root(vim.api.nvim_buf_get_name(buf))
-      local env, err = python.resolve(root)
+      local root = python_root(buf)
+      if not root then return end
+      local env, err = require('python_env').resolve(root)
       if not env then vim.notify(err, vim.log.levels.ERROR); return end
       on_dir(root)
     end,
@@ -21,7 +24,11 @@ function M.setup()
     end,
   })
   vim.lsp.config('ruff', {
-    cmd = { 'ruff', 'server' }, filetypes = { 'python' }, root_dir = root_dir,
+    cmd = { 'ruff', 'server' }, filetypes = { 'python' },
+    root_dir = function(buf, on_dir)
+      local root = python_root(buf)
+      if root then on_dir(root) end
+    end,
     capabilities = capabilities,
     on_attach = function(client) client.server_capabilities.hoverProvider = false end,
   })
